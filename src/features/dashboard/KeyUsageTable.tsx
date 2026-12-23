@@ -42,18 +42,14 @@ function formatDate(dateStr: string | null): string {
 export function KeyUsageTable({ keys, isLoading }: KeyUsageTableProps) {
   if (isLoading) {
     return (
-      <Card>
-        <CardHeader>
-          <Skeleton className="h-6 w-48 mb-2" />
-          <Skeleton className="h-4 w-72" />
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-12 w-full" />
-            ))}
-          </div>
-        </CardContent>
+      <Card className="border bg-card p-5 shadow-xs ring-0">
+        <Skeleton className="mb-2 h-5 w-44" />
+        <Skeleton className="mb-5 h-4 w-64" />
+        <div className="space-y-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-12 w-full rounded-lg" />
+          ))}
+        </div>
       </Card>
     );
   }
@@ -61,19 +57,24 @@ export function KeyUsageTable({ keys, isLoading }: KeyUsageTableProps) {
   const activeKeys = keys.filter((k) => k.isActive);
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className="gap-0 border bg-card py-0 shadow-xs ring-0">
+      <CardHeader className="border-b bg-muted/20 px-5 py-4">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Key className="h-5 w-5 text-primary" />
-              API Keys Quota & Activity
+          <div className="space-y-0.5">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold">
+              <Key className="h-4 w-4 text-primary" />
+              API Keys Quota &amp; Activity
             </CardTitle>
-            <CardDescription className="mt-1">
+            <CardDescription className="text-xs">
               Active credentials authorized for the completions pipeline.
             </CardDescription>
           </div>
-          <Button variant="outline" size="sm" asChild className="gap-1 text-xs">
+          <Button
+            variant="outline"
+            size="sm"
+            asChild
+            className="w-fit gap-1 bg-background text-xs"
+          >
             <Link to="/api-keys">
               Manage Keys
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -82,28 +83,31 @@ export function KeyUsageTable({ keys, isLoading }: KeyUsageTableProps) {
         </div>
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="p-5">
         {activeKeys.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-12 text-center">
-            <div className="rounded-full bg-muted p-3 text-muted-foreground mb-3">
-              <Key className="h-6 w-6" />
+          <div className="flex flex-col items-center justify-center rounded-lg border border-dashed bg-muted/20 px-4 py-12 text-center">
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border bg-card text-muted-foreground shadow-2xs">
+              <Key className="h-5 w-5" />
             </div>
-            <h3 className="text-sm font-semibold">No active API keys</h3>
-            <p className="text-muted-foreground text-xs mt-1 mb-4 max-w-sm">
-              Generate an API key to begin routing sync, streaming, and background completions.
+            <h3 className="text-sm font-semibold text-foreground">
+              No active API keys yet
+            </h3>
+            <p className="mt-1 mb-5 max-w-xs text-xs leading-relaxed text-muted-foreground">
+              Generate an API key with custom rate limits and monthly quotas to
+              start routing AI completions.
             </p>
-            <Button size="sm" asChild>
+            <Button size="sm" asChild className="shadow-xs">
               <Link to="/api-keys">
-                <Plus className="h-4 w-4 mr-1.5" />
+                <Plus className="mr-1.5 h-4 w-4" />
                 Create First Key
               </Link>
             </Button>
           </div>
         ) : (
-          <div className="rounded-md border overflow-hidden">
+          <div className="overflow-x-auto rounded-lg border">
             <Table>
               <TableHeader>
-                <TableRow className="bg-muted/50">
+                <TableRow className="bg-muted/40 hover:bg-muted/40">
                   <TableHead className="text-xs font-semibold">Key Name</TableHead>
                   <TableHead className="text-xs font-semibold">Prefix</TableHead>
                   <TableHead className="text-xs font-semibold">Rate Limit</TableHead>
@@ -115,11 +119,11 @@ export function KeyUsageTable({ keys, isLoading }: KeyUsageTableProps) {
               <TableBody>
                 {activeKeys.slice(0, 5).map((key) => (
                   <TableRow key={key.id}>
-                    <TableCell className="font-medium text-sm">
+                    <TableCell className="text-sm font-medium">
                       {key.name}
                     </TableCell>
                     <TableCell>
-                      <code className="text-xs bg-muted px-2 py-0.5 rounded font-mono text-muted-foreground">
+                      <code className="rounded bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground">
                         {key.prefix}***
                       </code>
                     </TableCell>
@@ -138,7 +142,7 @@ export function KeyUsageTable({ keys, isLoading }: KeyUsageTableProps) {
                     <TableCell>
                       <Badge
                         variant={key.isActive ? "default" : "secondary"}
-                        className="text-[10px] px-2 py-0"
+                        className="px-2 py-0 text-[10px]"
                       >
                         {key.isActive ? "Active" : "Revoked"}
                       </Badge>

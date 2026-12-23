@@ -11,6 +11,7 @@ interface SubmitButtonProps {
   // state explicitly. For native form `action` submissions, omit it and the
   // component falls back to `useFormStatus`.
   isLoading?: boolean
+  disabled?: boolean
 }
 
 // ─── Why separate component? ──────────────────────────────────────────────────
@@ -22,6 +23,7 @@ export function SubmitButton({
   className,
   variant = 'default',
   isLoading,
+  disabled = false,
 }: SubmitButtonProps) {
   const { pending } = useFormStatus()
   const loading = isLoading ?? pending
@@ -30,7 +32,7 @@ export function SubmitButton({
     <Button
       type="submit"
       variant={variant}
-      disabled={loading}
+      disabled={loading || disabled}
       className={cn('relative', className)}
     >
       {loading && (

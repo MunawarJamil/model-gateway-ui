@@ -76,8 +76,10 @@ api.interceptors.response.use(
         responseData?.message === 'Invalid or inactive API key' ||
         responseData?.message === 'API key missing'
 
-      if (!isAuthBootstrap && !isApiKeyError && !isRedirecting) {
-        const { logout } = useAuthStore.getState()
+      const { accessToken, logout } = useAuthStore.getState()
+      const isDemoSession = Boolean(accessToken?.startsWith('demo_token_'))
+
+      if (!isAuthBootstrap && !isApiKeyError && !isDemoSession && !isRedirecting) {
         logout()
         isRedirecting = true
         // Router-based navigation — avoids a full-page reload (and the loss of

@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate, Link } from "react-router-dom";
 import { isAxiosError } from "axios";
 import { toast } from "sonner";
+import { Sparkles, ArrowRight } from "lucide-react";
 
 import {
   Card,
@@ -12,9 +13,11 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authApi } from "./auth.api";
+import { authApi, DEMO_CREDENTIALS, isDemoAuthMode } from "./auth.api";
 import { signupSchema, type SignupInput } from "./schemas";
 import { useAuthStore } from "@/store";
 import { SubmitButton } from "@/components";
@@ -31,11 +34,14 @@ export function SignupPage() {
   // exists — retrying register would 409. Surface a recovery path to /login
   // instead of a generic root error.
   const [accountCreated, setAccountCreated] = useState(false);
+  const [isDemoSigningUp, setIsDemoSigningUp] = useState(false);
 
   const {
     register,
     handleSubmit,
     setError,
+    setValue,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<SignupInput>({
     resolver: zodResolver(signupSchema),
@@ -83,22 +89,126 @@ export function SignupPage() {
         values.password,
       );
       setAuth(user, accessToken);
-      toast.success("Account created successfully");
+      toast.success(
+        isDemoAuthMode
+          ? "Demo account created — welcome!"
+          : "Account created successfully",
+      );
       navigate("/dashboard");
     } catch {
       setAccountCreated(true);
     }
   });
 
+  const handleFillDemoDetails = () => {
+    clearErrors();
+    setAccountCreated(false);
+    setValue("name", DEMO_CREDENTIALS.name, { shouldValidate: true });
+    setValue("email", DEMO_CREDENTIALS.email, { shouldValidate: true });
+    setValue("password", DEMO_CREDENTIALS.password, { shouldValidate: true });
+  };
+
+  const handleInstantDemoSignup = async () => {
+    setIsDemoSigningUp(true);
+    try {
+      await authApi.register(
+        DEMO_CREDENTIALS.name,
+        DEMO_CREDENTIALS.email,
+        DEMO_CREDENTIALS.password,
+      );
+      const { user, accessToken } = await authApi.login(
+        DEMO_CREDENTIALS.email,
+        DEMO_CREDENTIALS.password,
+      );
+      setAuth(user, accessToken);
+      toast.success("Signed in with demo account");
+      navigate("/dashboard");
+    } catch (err) {
+      const message = getApiErrorMessage(err, "Could not start demo session");
+      setError("root", { message });
+      toast.error(message);
+    } finally {
+      setIsDemoSigningUp(false);
+    }
+  };
+
+  const isBusy = isSubmitting || isDemoSigningUp;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
       <Card className="w-full max-w-sm">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl">Create account</CardTitle>
-          <CardDescription>Enter your details to get started</CardDescription>
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="text-2xl">Create account</CardTitle>
+            {isDemoAuthMode && (
+              <Badge variant="secondary" className="gap-1 text-[11px] font-medium">
+                <Sparkles className="h-3 w-3 text-primary" />
+                Demo Mode
+              </Badge>
+            )}
+          </div>
+          <CardDescription>
+            {isDemoAuthMode
+              ? "Backend is offline — create a local preview account with no restrictions"
+              : "Enter your details to get started"}
+          </CardDescription>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="space-y-4">
+          {isDemoAuthMode && (
+            <div className="space-y-2.5 rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs">
+              <p className="text-muted-foreground leading-relaxed">
+                Register locally with any details or use the dummy credentials
+                below to explore the full platform.
+              </p>
+
+              <div className="space-y-1 rounded-md border border-border/60 bg-background/80 px-2.5 py-2 font-mono text-[11px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground">Name:</span>
+                  <span className="truncate font-medium text-foreground">
+                    {DEMO_CREDENTIALS.name}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground">Email:</span>
+                  <span className="truncate font-medium text-foreground">
+                    {DEMO_CREDENTIALS.email}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground">Password:</span>
+                  <span className="font-medium text-foreground">
+                    {DEMO_CREDENTIALS.password}
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isBusy}
+                  onClick={handleFillDemoDetails}
+                  className="h-8 text-xs"
+                >
+                  Fill Details
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={isBusy}
+                  onClick={handleInstantDemoSignup}
+                  className="h-8 gap-1 text-xs"
+                >
+                  <span>{isDemoSigningUp ? "Creating..." : "Quick Signup"}</span>
+                  {!isDemoSigningUp && <ArrowRight className="h-3 w-3" />}
+                </Button>
+              </div>
+            </div>
+          )}
+
           <form onSubmit={onSubmit} className="space-y-4" noValidate>
             {/* Account-created recovery message (register ok, login failed) */}
             {accountCreated && (
@@ -189,12 +299,12 @@ export function SignupPage() {
               )}
             </div>
 
-            <SubmitButton className="w-full" isLoading={isSubmitting}>
+            <SubmitButton className="w-full" isLoading={isSubmitting} disabled={isBusy}>
               {accountCreated ? "Sign in" : "Create account"}
             </SubmitButton>
           </form>
 
-          <p className="mt-4 text-center text-sm text-muted-foreground">
+          <p className="text-center text-sm text-muted-foreground">
             Already have an account?{" "}
             <Link
               to="/login"

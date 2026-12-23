@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { isDemoAuthMode } from "@/features/auth";
 import { dashboardApi } from "./api";
 import type { DashboardSummary } from "./types";
 import type { ApiKey } from "@/features/api-keys/types";
@@ -14,6 +15,7 @@ export function useDashboardMetrics() {
   } = useQuery({
     queryKey: ["api-keys"],
     queryFn: dashboardApi.getKeys,
+    enabled: !isDemoAuthMode,
   });
 
   // Query 2: Liveness probe with background polling
@@ -25,7 +27,8 @@ export function useDashboardMetrics() {
   } = useQuery({
     queryKey: ["gateway-health"],
     queryFn: dashboardApi.getHealth,
-    refetchInterval: 30000, // 30s heartbeat
+    enabled: !isDemoAuthMode,
+    refetchInterval: isDemoAuthMode ? false : 30000, // 30s heartbeat
     retry: 1,
   });
 
@@ -74,6 +77,7 @@ export function useDashboardMetrics() {
   }, [keys, health, isHealthError]);
 
   const refetchAll = async () => {
+    if (isDemoAuthMode) return;
     await Promise.all([refetchKeys(), refetchHealth()]);
   };
 

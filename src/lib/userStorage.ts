@@ -107,5 +107,6 @@ export const userStorage = {
     localStorage.removeItem("mg_gateway_key");
     localStorage.removeItem("mg_webhooks_key");
     localStorage.removeItem("mg_playground_initial_prompt");
+    localStorage.removeItem("mg_demo_session_user");
   },
 };

@@ -7,15 +7,17 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Separator } from "@/components/ui/separator";
+import { isDemoAuthMode } from "@/features/auth";
 import {
   Server,
   CheckCircle2,
-  ArrowRightLeft,
+  ArrowDown,
   Radio,
   Layers,
   Sparkles,
   Bot,
+  Clock,
+  ShieldCheck,
 } from "lucide-react";
 import type { HealthResponse } from "./types";
 
@@ -25,7 +27,7 @@ interface GatewayStatusCardProps {
 }
 
 function formatUptime(seconds?: number): string {
-  if (!seconds || seconds <= 0) return "Starting...";
+  if (!seconds || seconds <= 0) return isDemoAuthMode ? "Demo Mode" : "Offline";
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   const secs = Math.floor(seconds % 60);
@@ -40,12 +42,18 @@ function formatUptime(seconds?: number): string {
 export function GatewayStatusCard({ health, isLoading }: GatewayStatusCardProps) {
   if (isLoading) {
     return (
-      <Card className="p-6">
-        <Skeleton className="h-6 w-48 mb-2" />
-        <Skeleton className="h-4 w-72 mb-6" />
-        <div className="space-y-4">
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
+      <Card className="border bg-card p-5 shadow-xs ring-0">
+        <Skeleton className="mb-2 h-5 w-44" />
+        <Skeleton className="mb-5 h-4 w-64" />
+        <div className="space-y-3">
+          <Skeleton className="h-16 w-full rounded-lg" />
+          <Skeleton className="h-16 w-full rounded-lg" />
+          <div className="grid grid-cols-2 gap-3 pt-2">
+            <Skeleton className="h-14 w-full rounded-lg" />
+            <Skeleton className="h-14 w-full rounded-lg" />
+            <Skeleton className="h-14 w-full rounded-lg" />
+            <Skeleton className="h-14 w-full rounded-lg" />
+          </div>
         </div>
       </Card>
     );
@@ -53,114 +61,147 @@ export function GatewayStatusCard({ health, isLoading }: GatewayStatusCardProps)
 
   const isOnline = health?.status === "ok";
 
+  const statusBadgeVariant = isDemoAuthMode
+    ? "secondary"
+    : isOnline
+      ? "default"
+      : "destructive";
+
+  const statusBadgeText = isDemoAuthMode
+    ? "Preview Mode"
+    : isOnline
+      ? "Operational"
+      : "Offline";
+
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Server className="h-5 w-5 text-primary" />
-              Gateway Infrastructure & Router
+    <Card className="gap-0 border bg-card py-0 shadow-xs ring-0">
+      <CardHeader className="border-b bg-muted/20 px-5 py-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-0.5">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold">
+              <Server className="h-4 w-4 text-primary" />
+              Infrastructure &amp; Failover
             </CardTitle>
-            <CardDescription className="mt-1">
-              Active LLM provider routing and auto-failover engine.
+            <CardDescription className="text-xs">
+              Multi-provider LLM router and pipeline diagnostics.
             </CardDescription>
           </div>
           <Badge
-            variant={isOnline ? "default" : "destructive"}
-            className="w-fit gap-1.5 px-2.5 py-1 text-xs"
+            variant={statusBadgeVariant}
+            className="shrink-0 gap-1.5 px-2.5 py-0.5 text-[11px]"
           >
-            <Radio className="h-3 w-3 animate-pulse" />
-            {isOnline ? "Engine Operational" : "Service Offline"}
+            <Radio
+              className={`h-3 w-3 ${isOnline ? "animate-pulse" : ""}`}
+            />
+            {statusBadgeText}
           </Badge>
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-6">
-        {/* Failover Pipeline Overview */}
-        <div className="rounded-lg border bg-muted/30 p-4">
-          <div className="flex items-center justify-between pb-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Provider Auto-Failover Strategy
-            </span>
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              <ArrowRightLeft className="h-3.5 w-3.5 text-primary" />
-              Automatic Switchover
-            </span>
-          </div>
+      <CardContent className="space-y-5 p-5">
+        {/* Failover Routing Chain */}
+        <div className="space-y-2">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Failover Chain
+          </span>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="space-y-2">
             {/* Primary Provider */}
-            <div className="flex items-start gap-3 rounded-md border bg-card p-3">
-              <div className="rounded-md bg-blue-500/10 p-2 text-blue-500">
-                <Sparkles className="h-5 w-5" />
+            <div className="flex items-center gap-3 rounded-lg border bg-muted/20 p-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                <Sparkles className="h-4 w-4" />
               </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold">Google Gemini</span>
-                  <Badge variant="outline" className="text-[10px] py-0 px-1 text-blue-600 border-blue-200">
+                  <Badge
+                    variant="outline"
+                    className="border-blue-500/30 bg-blue-500/5 px-1.5 py-0 text-[10px] text-blue-600 dark:text-blue-400"
+                  >
                     Primary
                   </Badge>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  Default target for sync completions & SSE streaming tokens.
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Sync completions &amp; SSE streaming
                 </p>
               </div>
             </div>
 
+            {/* Flow Connector */}
+            <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+              <ArrowDown className="h-3 w-3 text-primary/70" />
+              <span>Auto-failover on rate limit or timeout</span>
+            </div>
+
             {/* Fallback Provider */}
-            <div className="flex items-start gap-3 rounded-md border bg-card p-3">
-              <div className="rounded-md bg-amber-500/10 p-2 text-amber-500">
-                <Bot className="h-5 w-5" />
+            <div className="flex items-center gap-3 rounded-lg border bg-muted/20 p-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                <Bot className="h-4 w-4" />
               </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold">Groq LPU</span>
-                  <Badge variant="outline" className="text-[10px] py-0 px-1 text-amber-600 border-amber-200">
+                  <Badge
+                    variant="outline"
+                    className="border-amber-500/30 bg-amber-500/5 px-1.5 py-0 text-[10px] text-amber-600 dark:text-amber-400"
+                  >
                     Fallback
                   </Badge>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  Ultra-low latency fallback if primary faces rate-limits or downtime.
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Ultra-low latency backup inference
                 </p>
               </div>
             </div>
           </div>
         </div>
 
-        <Separator />
+        {/* Runtime Capabilities 2x2 Grid */}
+        <div className="space-y-2">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Runtime Capabilities
+          </span>
 
-        {/* Runtime Diagnostics & Capabilities */}
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 text-center sm:text-left">
-          <div>
-            <span className="text-xs text-muted-foreground block">System Uptime</span>
-            <span className="text-sm font-semibold text-foreground">
-              {formatUptime(health?.uptime)}
-            </span>
-          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="rounded-lg border bg-background p-2.5">
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <Clock className="h-3 w-3" />
+                <span>System Uptime</span>
+              </div>
+              <p className="mt-1 text-xs font-semibold text-foreground">
+                {formatUptime(health?.uptime)}
+              </p>
+            </div>
 
-          <div>
-            <span className="text-xs text-muted-foreground block">Streaming Mode</span>
-            <span className="text-sm font-semibold text-emerald-600 flex items-center justify-center sm:justify-start gap-1">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              SSE Enabled
-            </span>
-          </div>
+            <div className="rounded-lg border bg-background p-2.5">
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+                <span>Streaming</span>
+              </div>
+              <p className="mt-1 text-xs font-semibold text-foreground">
+                SSE Enabled
+              </p>
+            </div>
 
-          <div>
-            <span className="text-xs text-muted-foreground block">Async Queue</span>
-            <span className="text-sm font-semibold text-emerald-600 flex items-center justify-center sm:justify-start gap-1">
-              <Layers className="h-3.5 w-3.5" />
-              BullMQ + Redis
-            </span>
-          </div>
+            <div className="rounded-lg border bg-background p-2.5">
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <Layers className="h-3 w-3 text-emerald-500" />
+                <span>Async Queue</span>
+              </div>
+              <p className="mt-1 text-xs font-semibold text-foreground">
+                BullMQ + Redis
+              </p>
+            </div>
 
-          <div>
-            <span className="text-xs text-muted-foreground block">Webhook Delivery</span>
-            <span className="text-sm font-semibold text-emerald-600 flex items-center justify-center sm:justify-start gap-1">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              HMAC-Signed
-            </span>
+            <div className="rounded-lg border bg-background p-2.5">
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <ShieldCheck className="h-3 w-3 text-emerald-500" />
+                <span>Webhooks</span>
+              </div>
+              <p className="mt-1 text-xs font-semibold text-foreground">
+                HMAC-Signed
+              </p>
+            </div>
           </div>
         </div>
       </CardContent>

@@ -1,5 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { useAuthStore } from "@/store";
+import { isDemoAuthMode } from "@/features/auth";
+import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -44,7 +46,7 @@ export function SidebarNav({ onLogout, onNavigate }: SidebarNavProps) {
       <Separator />
 
       {/* Nav links */}
-      <nav className="flex flex-1 flex-col gap-1 p-3">
+      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
         {navItems.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
@@ -70,9 +72,16 @@ export function SidebarNav({ onLogout, onNavigate }: SidebarNavProps) {
       {/* User + logout */}
       <div className="space-y-2 p-3">
         <div className="px-3 py-2">
-          <p className="truncate text-xs font-medium text-foreground">
-            {user?.name}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="truncate text-xs font-medium text-foreground">
+              {user?.name}
+            </p>
+            {isDemoAuthMode && (
+              <Badge variant="secondary" className="shrink-0 px-1.5 py-0 text-[10px]">
+                Demo
+              </Badge>
+            )}
+          </div>
           <p className="truncate text-xs text-muted-foreground">
             {user?.email}
           </p>

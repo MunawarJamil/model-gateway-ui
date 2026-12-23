@@ -22,8 +22,8 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-screen bg-background">
-      {/* ─── Sidebar (permanent at lg+) ───────────────────────────────── */}
-      <aside className="hidden w-60 flex-col border-r bg-card lg:flex">
+      {/* ─── Sidebar (fixed viewport height & sticky at lg+) ──────────── */}
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r bg-card lg:flex">
         <SidebarNav onLogout={handleLogout} />
       </aside>
 
